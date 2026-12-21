@@ -1,17 +1,17 @@
 namespace http_negotiate;
 import std;
 struct Preference { main: u8[..127], sub: u8[..127], weight: i64 }
-fn negotiate_diagnostic(rc: i64) -> const u8[:] {
+inline fn negotiate_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; } if rc == 1 { return "invalid Accept header"; } if rc == 2 { return "invalid representation"; } return "not acceptable";
 }
-fn qvalue(s: const u8[:]) -> i64 {
+inline fn qvalue(s: const u8[:]) -> i64 {
     if s.len == 0 || s.len > 5 || (s[0] != 48 && s[0] != 49) { return -1; }
     let base = if s[0] == 49 { 1000 } else { 0 }; if s.len == 1 { return base; }
     if s[1] != 46 { return -1; } var q = base; var place = 100;
     for c in s[2..] { if c < 48 || c > 57 { return -1; } q += place * (c - 48); place /= 10; }
     return if q > 1000 { -1 } else { q };
 }
-fn media(s: const u8[:], wild: bool, out: Preference&) -> bool {
+inline fn media(s: const u8[:], wild: bool, out: Preference&) -> bool {
     let raw, params, has = split_once(s, 59); let major, minor, ok = split_once(trim(raw), 47);
     if !ok || major.len == 0 || major.len > 127 || minor.len == 0 || minor.len > 127 { return false; }
     if major == "*" && minor != "*" { return false; }
